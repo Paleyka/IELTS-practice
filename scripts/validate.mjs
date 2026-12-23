@@ -1,11 +1,11 @@
 // Проверка базы: node scripts/validate.mjs
 import { readFileSync } from 'node:fs';
+import { countWords as words, checkGap, splitGap, usesTerm, fillGap, matchesAnswer, usesPhrase, checkLetter } from '../js/check.js';
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
 const topics = new Set(['animals', 'cities', 'crime', 'culture', 'economy', 'education', 'environment', 'health', 'media', 'society', 'technology', 'tourism', 'work']);
 const errors = [];
 const check = (ok, where, message) => { if (!ok) errors.push(`${where}: ${message}`); };
-const words = (text) => text.trim().split(/\s+/).length;
 
 const uniqueIds = (name, items) => {
   const seen = new Set();
@@ -32,6 +32,8 @@ for (const item of vocabulary.items) {
   for (const [t, sentence] of item.examples) {
     topic('vocabulary', item, t);
     check((sentence.match(/\{[^{}]+\}/g) ?? []).length === 1, where, 'в примере нужен ровно один {пропуск}');
+    check(checkGap(splitGap(sentence).answer, sentence, item) === 'exact', where, 'сайт не засчитает правильный ответ');
+    check(usesTerm(fillGap(sentence), item), where, 'сайт не узнаёт слово в своём же примере');
   }
 }
 
@@ -40,6 +42,7 @@ uniqueIds('cliches', [...cliches.useful, ...cliches.avoid]);
 for (const item of cliches.useful) {
   required('cliches', item, ['phrase', 'ru', 'example']);
   check(item.function in cliches.functions, `cliches/${item.id}`, 'неизвестная функция');
+  check(usesPhrase(item.example, item), `cliches/${item.id}`, 'пример не проходит проверку сайта');
 }
 for (const item of cliches.avoid) required('cliches', item, ['phrase', 'why', 'better']);
 
@@ -105,10 +108,8 @@ for (const item of letters.models) {
   const count = words(item.paragraphs.join(' '));
   check(count >= letters.format.minWords, where, `в образце ${count} слов, нужно от ${letters.format.minWords}`);
   if (!prompt) continue;
-  // Приветствие и прощание должны соответствовать тону письма.
-  const tone = letters.tones[prompt.tone];
-  check(tone.openings.includes(item.paragraphs[0]), where, 'приветствие не соответствует тону');
-  check(tone.closings.includes(item.paragraphs.at(-2)), where, 'прощание не соответствует тону');
+  // Образец обязан проходить ту же проверку, что и письмо ученика.
+  for (const c of checkLetter(item.paragraphs.join('\n\n'), prompt.tone, letters.tones, letters.format.minWords)) check(c.ok, where, c.label);
 }
 
 const c1 = vocabulary.items.filter((i) => i.level === 'C1').length;

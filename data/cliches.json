@@ -13,7 +13,7 @@
 },
 "useful":[
 {"id":"growing-debate","function":"introduce","phrase":"There is ongoing debate about whether …","ru":"Не утихают споры о том, …","example":"There is ongoing debate about whether university education should be free."},
-{"id":"in-recent-years","function":"introduce","phrase":"In recent years, … has/have become …","ru":"В последние годы … стало …","note":"Требует Present Perfect.","example":"In recent years, remote work has become a normal part of professional life."},
+{"id":"in-recent-years","must":["in recent years","become"],"function":"introduce","phrase":"In recent years, … has/have become …","ru":"В последние годы … стало …","note":"Требует Present Perfect.","example":"In recent years, remote work has become a normal part of professional life."},
 {"id":"issue-of","function":"introduce","phrase":"The question of how to … has attracted considerable attention.","ru":"Вопрос о том, как …, привлёк большое внимание.","example":"The question of how to reduce urban traffic has attracted considerable attention."},
 {"id":"this-essay-argues","function":"position","phrase":"This essay will argue that …","ru":"В этом эссе будет доказано, что …","note":"Дальше сразу конкретная позиция, а не «будут рассмотрены обе стороны».","example":"This essay will argue that public transport deserves more investment than roads."},
 {"id":"while-i-accept","function":"position","phrase":"While I accept that …, I believe that …","ru":"Хотя я признаю, что …, я считаю, что …","example":"While I accept that exams cause stress, I believe that they remain the fairest form of assessment."},
@@ -28,7 +28,7 @@
 {"id":"such-as","function":"example","phrase":"…, such as …","ru":"…, такие как …","note":"Не добавляйте etc. после such as.","example":"Renewable sources, such as wind and solar power, are becoming cheaper."},
 {"id":"as-a-result","function":"result","phrase":"As a result, …","ru":"В результате …","example":"Rents have risen sharply. As a result, many workers live far from their jobs."},
 {"id":"this-in-turn","function":"result","phrase":"This, in turn, …","ru":"Это, в свою очередь, …","note":"Хорош для второго звена цепочки причина → следствие → следствие.","example":"Better lighting makes streets feel safer. This, in turn, encourages people to walk."},
-{"id":"thereby","function":"result","phrase":"…, thereby + -ing","ru":"…, тем самым …","example":"Employers can offer flexible hours, thereby reducing stress among parents."},
+{"id":"thereby","must":["thereby"],"function":"result","phrase":"…, thereby + -ing","ru":"…, тем самым …","example":"Employers can offer flexible hours, thereby reducing stress among parents."},
 {"id":"by-contrast","function":"contrast","phrase":"By contrast, …","ru":"Напротив, …","example":"Private schools can choose their pupils. By contrast, state schools must accept everyone."},
 {"id":"whereas","function":"contrast","phrase":"…, whereas …","ru":"…, тогда как …","note":"Союз внутри одного предложения, а не вводное слово.","example":"Printed books require no electricity, whereas e-readers must be charged."},
 {"id":"admittedly","function":"concede","phrase":"Admittedly, … . However, …","ru":"Следует признать, … . Однако …","example":"Admittedly, nuclear power is expensive. However, it produces very little carbon."},
