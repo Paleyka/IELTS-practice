@@ -1,0 +1,21 @@
+{
+"types":{
+"opinion":"Agree / disagree",
+"discussion":"Discuss both views",
+"advantages":"Advantages / disadvantages",
+"problem":"Problem / solution",
+"two-part":"Two-part question"
+},
+"note":"Задания составлены для тренировки в формате Task 2, это не реальные экзаменационные вопросы.",
+"items":[
+{"id":"p-homework","type":"opinion","topic":"education","text":"Some people believe that homework should be abolished in primary schools. To what extent do you agree or disagree?"},
+{"id":"p-space","type":"opinion","topic":"economy","text":"Money spent on space exploration would be better spent on problems on Earth. To what extent do you agree or disagree?"},
+{"id":"p-crime","type":"discussion","topic":"crime","text":"Some people think that longer prison sentences reduce crime, while others believe that education is more effective. Discuss both views and give your own opinion."},
+{"id":"p-culture","type":"discussion","topic":"culture","text":"Some people think that visitors should follow local customs, while others believe that the host country should welcome cultural differences. Discuss both views and give your own opinion."},
+{"id":"p-remote","type":"advantages","topic":"work","text":"An increasing number of people work from home. Do the advantages of this trend outweigh the disadvantages?"},
+{"id":"p-online","type":"advantages","topic":"media","text":"Many people now read news online instead of in newspapers. Do the advantages of this development outweigh the disadvantages?"},
+{"id":"p-traffic","type":"problem","topic":"cities","text":"Traffic congestion is a growing problem in many cities. What are the causes of this problem, and what measures could be taken to solve it?"},
+{"id":"p-inactive","type":"problem","topic":"health","text":"Many children today are less physically active than previous generations. What problems does this cause, and how can they be addressed?"},
+{"id":"p-throwaway","type":"two-part","topic":"environment","text":"Many products are now thrown away rather than repaired. Why is this the case? Is this a positive or negative development?"},
+{"id":"p-alone","type":"two-part","topic":"society","text":"In many countries, more people are choosing to live alone. Why is this happening? What effects does it have on society?"}
+]}
