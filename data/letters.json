@@ -1,0 +1,103 @@
+{
+"format":{"minWords":150,"minutes":20,"rules":[
+"Раскройте все три пункта задания: пропущенный пункт снижает балл.",
+"Цель письма должна быть понятна из первых строк.",
+"Выберите тон по адресату и держите его до конца письма.",
+"Адреса и дату писать не нужно, начинайте сразу с Dear …",
+"Детали можно придумать: имена, даты, причины. Главное, чтобы они звучали правдоподобно."
+]},
+"tones":{
+"formal":{"title":"Официальный","when":"Вы не знаете адресата: компания, учреждение, менеджер","openings":["Dear Sir or Madam,"],"closings":["Yours faithfully,"],"features":["без сокращений: I am, а не I'm","вежливые косвенные просьбы: I would be grateful if you could …","точные глаголы вместо фразовых: arrange, inform, request"]},
+"semi-formal":{"title":"Полуофициальный","when":"Вы знаете фамилию адресата, но отношения деловые: сосед, начальник, преподаватель","openings":["Dear Mr Harris,","Dear Ms Cole,"],"closings":["Yours sincerely,","Kind regards,"],"features":["вежливо, но теплее официального","сокращения лучше не использовать или свести к минимуму","можно упомянуть общий опыт"]},
+"informal":{"title":"Неофициальный","when":"Друг или родственник","openings":["Dear Tom,","Hi Anna,"],"closings":["Best wishes,","Take care,","All the best,"],"features":["сокращения: I'm, can't, you'll","фразовые глаголы: catch up, sort out, look forward to","прямые вопросы и личные комментарии"]}
+},
+"functions":{
+"open":"Начать письмо",
+"request":"Попросить",
+"complain":"Пожаловаться",
+"apologise":"Извиниться",
+"thank":"Поблагодарить",
+"invite":"Пригласить",
+"explain":"Объяснить ситуацию",
+"suggest":"Предложить решение",
+"apply":"Рассказать о себе",
+"close":"Закончить письмо"
+},
+"phrases":[
+{"id":"l-writing-to","function":"open","tones":["formal","semi-formal"],"phrase":"I am writing to … / I am writing with regard to …","ru":"Пишу вам, чтобы … / по поводу …","example":"I am writing with regard to the job advertised on your website."},
+{"id":"l-how-are-things","function":"open","tones":["informal"],"phrase":"How are things? It's been ages since …","ru":"Как дела? Сто лет прошло с тех пор, как …","example":"How are things? It's been ages since we last talked."},
+{"id":"l-sorry-not-writing","function":"open","tones":["informal"],"phrase":"Sorry I haven't been in touch for so long, but …","ru":"Прости, что давно не писал(а), но …","example":"Sorry I haven't been in touch for so long, but I've been busy with the move."},
+{"id":"l-grateful-if","function":"request","tones":["formal","semi-formal"],"phrase":"I would be grateful if you could …","ru":"Буду признателен(на), если вы сможете …","example":"I would be grateful if you could send me a copy of the receipt."},
+{"id":"l-would-it-be-possible","function":"request","tones":["formal","semi-formal"],"phrase":"Would it be possible to …?","ru":"Возможно ли …?","example":"Would it be possible to move our meeting to Friday?"},
+{"id":"l-could-you","function":"request","tones":["informal"],"phrase":"Could you do me a favour and …?","ru":"Можешь сделать одолжение и …?","example":"Could you do me a favour and water my plants while I'm away?"},
+{"id":"l-dissatisfaction","function":"complain","tones":["formal"],"phrase":"I am writing to express my dissatisfaction with …","ru":"Пишу, чтобы выразить недовольство …","example":"I am writing to express my dissatisfaction with the service at your hotel."},
+{"id":"l-not-expected","function":"complain","tones":["formal","semi-formal"],"phrase":"Unfortunately, … did not meet my expectations.","ru":"К сожалению, … не оправдал(а) моих ожиданий.","example":"Unfortunately, the course did not meet my expectations."},
+{"id":"l-bring-to-attention","function":"complain","tones":["formal","semi-formal"],"phrase":"I would like to bring … to your attention.","ru":"Хочу обратить ваше внимание на …","example":"I would like to bring a problem with the lift to your attention."},
+{"id":"l-apologise-for","function":"apologise","tones":["formal","semi-formal"],"phrase":"I would like to apologise for …","ru":"Хочу извиниться за …","note":"После for — существительное или -ing: apologise for missing.","example":"I would like to apologise for missing yesterday's training session."},
+{"id":"l-really-sorry","function":"apologise","tones":["informal"],"phrase":"I'm really sorry about … / for … -ing","ru":"Мне очень жаль, что так вышло с … / прости, что …","example":"I'm really sorry about forgetting your birthday."},
+{"id":"l-express-gratitude","function":"thank","tones":["formal","semi-formal"],"phrase":"I would like to thank you for …","ru":"Хочу поблагодарить вас за …","example":"I would like to thank you for your support during my first month."},
+{"id":"l-thanks-so-much","function":"thank","tones":["informal"],"phrase":"Thanks so much for … It was really kind of you to …","ru":"Огромное спасибо за … Очень мило с твоей стороны …","example":"Thanks so much for the book. It was really kind of you to remember."},
+{"id":"l-pleased-to-invite","function":"invite","tones":["formal","semi-formal"],"phrase":"I would be delighted if you could join us for …","ru":"Буду очень рад(а), если вы сможете присоединиться к нам на …","example":"I would be delighted if you could join us for the opening of the centre."},
+{"id":"l-fancy-coming","function":"invite","tones":["informal"],"phrase":"Do you fancy … -ing?","ru":"Не хочешь …?","example":"Do you fancy coming to stay for a weekend in June?"},
+{"id":"l-due-to","function":"explain","tones":["formal","semi-formal"],"phrase":"Due to …, I am unable to …","ru":"Из-за … я не могу …","note":"После due to — существительное.","example":"Due to a family emergency, I am unable to attend the course."},
+{"id":"l-the-thing-is","function":"explain","tones":["informal"],"phrase":"The thing is, …","ru":"Дело в том, что …","example":"The thing is, I've already promised to help my sister that day."},
+{"id":"l-it-turned-out","function":"explain","tones":["formal","semi-formal","informal"],"phrase":"It turned out that …","ru":"Оказалось, что …","example":"It turned out that the booking had never been confirmed."},
+{"id":"l-may-i-suggest","function":"suggest","tones":["formal","semi-formal"],"phrase":"May I suggest that …?","ru":"Позвольте предложить …","example":"May I suggest that we meet to discuss the matter?"},
+{"id":"l-how-about","function":"suggest","tones":["informal"],"phrase":"How about … -ing? / Why don't we …?","ru":"Как насчёт …? / Почему бы нам не …?","example":"How about meeting at the station at six?"},
+{"id":"l-refund","function":"suggest","tones":["formal"],"phrase":"I would appreciate a full refund or a replacement.","ru":"Прошу вернуть полную стоимость или заменить товар.","example":"As the kettle cannot be repaired, I would appreciate a full refund or a replacement."},
+{"id":"l-experience-in","function":"apply","tones":["formal","semi-formal"],"phrase":"I have … years' experience in / of …","ru":"У меня … лет опыта в …","example":"I have three years' experience in customer service."},
+{"id":"l-suitable-because","function":"apply","tones":["formal","semi-formal"],"phrase":"I believe I would be well suited to this role because …","ru":"Полагаю, я хорошо подхожу на эту должность, потому что …","example":"I believe I would be well suited to this role because I enjoy working with children."},
+{"id":"l-look-forward-formal","function":"close","tones":["formal","semi-formal"],"phrase":"I look forward to hearing from you.","ru":"С нетерпением жду вашего ответа.","note":"To — предлог, поэтому дальше -ing: to hearing, а не to hear.","example":"Thank you for your time. I look forward to hearing from you."},
+{"id":"l-hesitate","function":"close","tones":["formal","semi-formal"],"phrase":"Please do not hesitate to contact me if …","ru":"Обращайтесь ко мне без колебаний, если …","example":"Please do not hesitate to contact me if you require further details."},
+{"id":"l-cant-wait","function":"close","tones":["informal"],"phrase":"Can't wait to see you! / Let me know what you think.","ru":"Не могу дождаться встречи! / Напиши, что думаешь.","example":"Let me know what you think. Can't wait to see you!"}
+],
+"toneShift":[
+{"id":"t-send-info","from":"informal","to":"formal","source":"Can you send me some info about the course?","model":"I would be grateful if you could send me some information about the course."},
+{"id":"t-broken","from":"informal","to":"formal","source":"The phone I bought from you is rubbish and I want my money back.","model":"The phone I purchased from you is faulty, and I would like to request a full refund."},
+{"id":"t-cant-come","from":"informal","to":"semi-formal","source":"Sorry, I can't come to work on Monday.","model":"I am sorry to inform you that I will be unable to come to work on Monday."},
+{"id":"t-noise","from":"informal","to":"semi-formal","source":"Your music is way too loud and I can't sleep.","model":"The music from your flat has been rather loud at night, and I have had difficulty sleeping."},
+{"id":"t-reply-soon","from":"informal","to":"formal","source":"Get back to me soon.","model":"I look forward to receiving your reply at your earliest convenience."},
+{"id":"t-job","from":"informal","to":"formal","source":"I saw your ad and I want the job.","model":"I am writing to apply for the position advertised on your website."},
+{"id":"t-attend","from":"formal","to":"informal","source":"I regret to inform you that I will be unable to attend your party.","model":"I'm so sorry, but I can't make it to your party."},
+{"id":"t-assistance","from":"formal","to":"informal","source":"I would like to express my gratitude for your assistance.","model":"Thanks so much for helping me out!"},
+{"id":"t-accommodation","from":"formal","to":"informal","source":"Would it be possible to provide me with accommodation for two nights?","model":"Could I stay at yours for a couple of nights?"},
+{"id":"t-pleasure","from":"formal","to":"informal","source":"It would be a great pleasure to meet you again.","model":"It'd be great to see you again!"}
+],
+"prompts":[
+{"id":"g-appliance","tone":"formal","purpose":"complain","situation":"You recently bought a kitchen appliance online, but it does not work properly. Write a letter to the company.","bullets":["give details of what you bought","describe the problem","say what you want the company to do"]},
+{"id":"g-volunteer","tone":"formal","purpose":"apply","situation":"A local museum is looking for weekend volunteers. Write a letter to the museum.","bullets":["explain why you are interested","describe your relevant skills or experience","ask for more information about the work"]},
+{"id":"g-lost-bag","tone":"formal","purpose":"request","situation":"You left a bag on a train. Write a letter to the railway company.","bullets":["say when and where you lost the bag","describe the bag and its contents","ask what the company can do to help"]},
+{"id":"g-neighbour","tone":"semi-formal","purpose":"explain","situation":"You are planning building work in your home. Write a letter to your neighbour, Mrs Grant.","bullets":["explain what work will be done","say how it may affect your neighbour","suggest how you will reduce the inconvenience"]},
+{"id":"g-time-off","tone":"semi-formal","purpose":"request","situation":"You need to take some time off work. Write a letter to your manager, Mr Harris.","bullets":["say when you need the time off","explain the reason","suggest how your work could be covered"]},
+{"id":"g-teacher","tone":"semi-formal","purpose":"thank","situation":"You have passed an important exam after taking an evening course. Write a letter to your teacher, Ms Cole.","bullets":["give your news","explain how the course helped you","describe your future plans"]},
+{"id":"g-visit","tone":"informal","purpose":"invite","situation":"You have just moved to a new town. Write a letter to an English-speaking friend.","bullets":["explain why you moved","describe the town","invite your friend to visit"]},
+{"id":"g-missed-wedding","tone":"informal","purpose":"apologise","situation":"You were unable to go to a friend's wedding. Write a letter to your friend.","bullets":["apologise for not being there","explain what happened","suggest when you could celebrate together"]},
+{"id":"g-advice","tone":"informal","purpose":"suggest","situation":"A friend wants to learn your language and has asked for your advice. Write a letter to your friend.","bullets":["say how you feel about the idea","recommend some ways to learn","offer your help"]}
+],
+"models":[
+{"id":"m-appliance","prompt":"g-appliance","paragraphs":[
+"Dear Sir or Madam,",
+"I am writing to express my dissatisfaction with a coffee machine that I bought from your website on 3 May. The model is a BrewMate 200, and the order number is 48213.",
+"The machine arrived on time and appeared to be in good condition. However, when I used it for the first time, water began to leak from the base. I followed the instructions in the manual carefully and cleaned all the parts, but this made no difference. After two days, the machine stopped heating the water altogether, so it is now impossible to use. This has been particularly disappointing, as I had chosen your company because of its excellent reviews.",
+"As the product is clearly faulty, I would appreciate a full refund. Alternatively, I would be willing to accept a replacement, provided that it is delivered within the next two weeks. I would also be grateful if you could arrange for the faulty machine to be collected at no cost to me.",
+"I have attached a copy of the receipt and several photographs. I look forward to hearing from you.",
+"Yours faithfully,",
+"Elena Morris"]},
+{"id":"m-time-off","prompt":"g-time-off","paragraphs":[
+"Dear Mr Harris,",
+"I am writing to ask whether it would be possible to take five days off work, from Monday 12 to Friday 16 June.",
+"The reason for my request is that my younger sister is getting married in Portugal on 14 June. As she has asked me to help with the preparations, I would need to arrive a couple of days before the ceremony. I would then stay until the end of the week to spend some time with relatives whom I have not seen for several years.",
+"I realise that June is a busy month for our department, so I have thought about how my work could be covered. I will finish the monthly report before I leave, and Daniel has kindly agreed to answer any urgent emails from my clients. I would also be happy to work on the two Saturdays before my trip if this would help the team.",
+"Please let me know if you would like to discuss this in person. Thank you for considering my request.",
+"Kind regards,",
+"Pavel Orlov"]},
+{"id":"m-visit","prompt":"g-visit","paragraphs":[
+"Hi Anna,",
+"How are things? Sorry I haven't been in touch for a while, but I've got some big news: I've moved to the coast!",
+"You know how tired I was of spending two hours a day on the train. Well, last month I was offered a job at a small design studio in Westbay, and I couldn't say no. The pay is about the same, but now I can walk to work in ten minutes.",
+"You'd love it here. It's a quiet little town with colourful houses, a lively fish market and a long sandy beach. There isn't much nightlife, but there are some lovely cafés by the harbour, and everyone is really friendly. My neighbours even brought me a cake on my first day!",
+"Anyway, do you fancy coming to stay for a weekend in July? I've got a spare room, and the sea should be warm enough for swimming by then. We could hire bikes and explore the villages nearby.",
+"Let me know which dates suit you. Can't wait to catch up!",
+"Take care,",
+"Maria"]}
+]}

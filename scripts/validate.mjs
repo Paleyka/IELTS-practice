@@ -79,13 +79,46 @@ for (const item of prompts.items) {
   check(item.type in prompts.types, `prompts/${item.id}`, 'неизвестный тип');
 }
 
+const letters = load('letters');
+const toneOk = (item, tone) => check(tone in letters.tones, `letters/${item.id}`, `неизвестный тон ${tone}`);
+uniqueIds('letters', [...letters.phrases, ...letters.toneShift, ...letters.prompts, ...letters.models]);
+for (const item of letters.phrases) {
+  required('letters', item, ['phrase', 'ru', 'example', 'tones']);
+  check(item.function in letters.functions, `letters/${item.id}`, 'неизвестная функция');
+  for (const tone of item.tones) toneOk(item, tone);
+}
+for (const item of letters.toneShift) {
+  required('letters', item, ['source', 'model']);
+  toneOk(item, item.from);
+  toneOk(item, item.to);
+}
+for (const item of letters.prompts) {
+  required('letters', item, ['situation']);
+  toneOk(item, item.tone);
+  check(item.purpose in letters.functions, `letters/${item.id}`, 'неизвестная цель');
+  check(item.bullets?.length === 3, `letters/${item.id}`, 'нужно ровно три пункта');
+}
+for (const item of letters.models) {
+  const where = `letters/${item.id}`;
+  const prompt = letters.prompts.find((p) => p.id === item.prompt);
+  check(prompt, where, 'нет такого задания');
+  const count = words(item.paragraphs.join(' '));
+  check(count >= letters.format.minWords, where, `в образце ${count} слов, нужно от ${letters.format.minWords}`);
+  if (!prompt) continue;
+  // Приветствие и прощание должны соответствовать тону письма.
+  const tone = letters.tones[prompt.tone];
+  check(tone.openings.includes(item.paragraphs[0]), where, 'приветствие не соответствует тону');
+  check(tone.closings.includes(item.paragraphs.at(-2)), where, 'прощание не соответствует тону');
+}
+
 const c1 = vocabulary.items.filter((i) => i.level === 'C1').length;
 console.log(`Лексика: ${vocabulary.items.length} (B2 ${vocabulary.items.length - c1}, C1 ${c1})
 Клише: ${cliches.useful.length} полезных, ${cliches.avoid.length} нежелательных
 Грамматика: темы — ${grammar.items.length}, упражнения — ${grammar.items.flatMap((i) => i.exercises).length}
 Сжатие: ${condense.items.length}
 Развитие: ${expand.items.length}
-Темы эссе: ${prompts.items.length}`);
+Темы эссе: ${prompts.items.length}
+Письма: фразы — ${letters.phrases.length}, смена тона — ${letters.toneShift.length}, задания — ${letters.prompts.length}, образцы — ${letters.models.map((m) => `${words(m.paragraphs.join(' '))} слов`).join(', ')}`);
 if (errors.length) {
   console.error(`\nОшибки (${errors.length}):\n${errors.join('\n')}`);
   process.exit(1);
