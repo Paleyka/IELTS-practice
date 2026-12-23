@@ -8,11 +8,11 @@ const names = ['vocabulary', 'cliches', 'grammar', 'condense', 'expand', 'letter
 
 const page = (data, book, tab, item) => h('main', { class: 'reading' },
   h('header', {},
-    h('a', { class: 'to-shelf', href: '#/' }, '← К полке'),
+    h('a', { class: 'to-shelf', href: '#shelf' }, '← К полке'),
     h('img', { class: 'thumb', src: `assets/books/${book.number}/front.webp`, alt: '' }),
     h('h1', { tabindex: '-1' }, book.title),
     Object.keys(book.tabs).length > 0 && h('nav', { class: 'tabs', 'aria-label': 'Разделы книги' }, Object.entries(book.tabs).map(([id, title]) =>
-      h('a', { href: `#/${book.id}/${id}`, 'aria-current': id === tab && 'page' }, title)))),
+      h('a', { href: `#${book.id}-${id}`, 'aria-current': id === tab && 'page' }, title)))),
   h('div', { class: 'sheet-page' }, views[book.id][tab](data, item)));
 
 const start = async () => {
@@ -24,7 +24,8 @@ const start = async () => {
   const data = Object.fromEntries(loaded);
   let shown = null;
   const render = () => {
-    const [bookId, second, third] = location.hash.replace(/^#\/?/, '').split('/');
+    // Адрес: #книга-вкладка-задание, а у книги без вкладок #книга-задание. В id задания могут быть дефисы.
+    const [bookId, ...rest] = location.hash.slice(1).split('-');
     const book = books.find((b) => b.id === bookId);
     if (!book) {
       app.replaceChildren(shelf(progress(data)));
@@ -33,8 +34,8 @@ const start = async () => {
     } else {
       selectBook(book.id);
       const tabs = Object.keys(book.tabs);
-      const tab = tabs.length ? (tabs.includes(second) ? second : tabs[0]) : '';
-      app.replaceChildren(page(data, book, tab, tabs.length ? third : second));
+      const tab = tabs.length ? (tabs.includes(rest[0]) ? rest[0] : tabs[0]) : '';
+      app.replaceChildren(page(data, book, tab, rest.slice(tabs.length ? 1 : 0).join('-')));
       document.title = `${book.title} | IELTS Writing`;
       if (shown !== book.id) app.querySelector('h1').focus({ preventScroll: true });
     }

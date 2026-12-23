@@ -20,7 +20,7 @@ export const shelf = (progress) => {
   const about = h('p', { class: 'about' });
   const stat = h('p', { class: 'stat' });
   const open = () => {
-    const go = () => { location.hash = `#/${books[current].id}`; };
+    const go = () => { location.hash = `#${books[current].id}`; };
     if (reducedMotion.matches) return go();
     if (root.classList.contains('opening')) return;
     root.classList.add('opening');

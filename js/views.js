@@ -122,7 +122,7 @@ const avoidList = ({ cliches }) => h('section', {},
 /* 02. Грамматика */
 const grammarList = ({ grammar }) => h('ol', { class: 'toc' }, grammar.items.map((item) => {
   const done = item.exercises.filter((_, i) => isDone(`grammar:${item.id}:${i}`)).length;
-  return h('li', {}, link(`#/grammar/${item.id}`, [h('b', {}, item.title), h('span', {}, item.why), h('small', {}, `${done} из ${item.exercises.length}`)].reduce((f, n) => (f.append(n), f), document.createDocumentFragment())));
+  return h('li', {}, link(`#grammar-${item.id}`, [h('b', {}, item.title), h('span', {}, item.why), h('small', {}, `${done} из ${item.exercises.length}`)].reduce((f, n) => (f.append(n), f), document.createDocumentFragment())));
 }));
 
 const exercise = (item, task, i) => {
@@ -151,7 +151,7 @@ const grammarTopic = (data, id) => {
   const item = items[index];
   const next = items[index + 1];
   return h('article', {},
-    link('#/grammar', '← Все темы', { class: 'back-link' }),
+    link('#grammar', '← Все темы', { class: 'back-link' }),
     h('h2', {}, item.title),
     h('p', { class: 'lead' }, item.why),
     h('p', { class: 'pattern' }, item.pattern),
@@ -160,20 +160,20 @@ const grammarTopic = (data, id) => {
     h('div', { class: 'compare' }, h('p', {}, 'Ошибка: ', en(item.mistake.wrong, 's')), h('p', {}, 'Правильно: ', en(item.mistake.right, 'b'))),
     h('h3', {}, 'Упражнения'),
     h('ol', { class: 'exercises' }, item.exercises.map((task, i) => exercise(item, task, i))),
-    next && link(`#/grammar/${next.id}`, `Дальше: ${next.title} →`, { class: 'next-link' }));
+    next && link(`#grammar-${next.id}`, `Дальше: ${next.title} →`, { class: 'next-link' }));
 };
 
 /* 03. Мысль */
 const picker = (base, items, id, doneId, label) => {
   const index = Math.max(0, items.findIndex((i) => i.id === id));
-  const nav = h('nav', { class: 'picker', 'aria-label': 'Задания' }, items.map((item, i) => link(`${base}/${item.id}`, String(i + 1), {
+  const nav = h('nav', { class: 'picker', 'aria-label': 'Задания' }, items.map((item, i) => link(`${base}-${item.id}`, String(i + 1), {
     'aria-current': i === index && 'page', class: isDone(doneId(item)) && 'done', title: label(item), 'aria-label': `Задание ${i + 1}: ${label(item)}${isDone(doneId(item)) ? ', выполнено' : ''}`,
   })));
   return { item: items[index], nav, next: items[(index + 1) % items.length] };
 };
 
 const condense = ({ condense: data }, id) => {
-  const { item, nav, next } = picker('#/ideas/condense', data.items, id, (i) => `condense:${i.id}`, (i) => i.keyPoints[0]);
+  const { item, nav, next } = picker('#ideas-condense', data.items, id, (i) => `condense:${i.id}`, (i) => i.keyPoints[0]);
   const key = `condense:${item.id}`;
   const counter = h('p', { class: 'counter', 'aria-live': 'polite' });
   const result = h('div', { 'aria-live': 'polite' });
@@ -194,7 +194,7 @@ const condense = ({ condense: data }, id) => {
       h('p', {}, 'В лимит уложились. Отметьте, что из смысла сохранилось:'),
       h('div', { class: 'checks' }, item.keyPoints.map((p) => h('label', {}, h('input', { type: 'checkbox' }), ' ', p))),
       h('p', {}, 'Образец: ', en(item.model, 'b')),
-      link(`#/ideas/condense/${next.id}`, 'Следующее задание →', { class: 'next-link' })));
+      link(`#ideas-condense-${next.id}`, 'Следующее задание →', { class: 'next-link' })));
   };
   return h('section', {}, nav,
     h('p', { class: 'hint' }, `Передайте мысль одним предложением, не длиннее ${item.maxWords} слов.`),
@@ -206,7 +206,7 @@ const condense = ({ condense: data }, id) => {
 };
 
 const expand = ({ expand: data }, id) => {
-  const { item, nav, next } = picker('#/ideas/expand', data.items, id, (i) => `expand:${i.id}`, (i) => i.short);
+  const { item, nav, next } = picker('#ideas-expand', data.items, id, (i) => `expand:${i.id}`, (i) => i.short);
   const steps = Object.entries(data.steps);
   const result = h('div', { 'aria-live': 'polite' });
   const fields = steps.map(([step, title], i) => {
@@ -223,7 +223,7 @@ const expand = ({ expand: data }, id) => {
     return result.replaceChildren(verdict('good',
       h('h3', {}, 'Ваш абзац'), en(fields.map((f) => f.node.value.trim()).join(' '), 'p'),
       h('h3', {}, 'Образец'), en(steps.map(([s]) => item.model[s]).join(' '), 'p'),
-      link(`#/ideas/expand/${next.id}`, 'Следующая мысль →', { class: 'next-link' })));
+      link(`#ideas-expand-${next.id}`, 'Следующая мысль →', { class: 'next-link' })));
   };
   return h('section', {}, nav,
     h('p', { class: 'hint' }, 'Разверните эту мысль в абзац, по одному предложению на шаг.'),
@@ -276,7 +276,7 @@ const editor = ({ key, minutes, minWords, task, onCheck, extra }) => {
 const checklist = (checks) => h('ul', { class: 'checklist' }, checks.map((c) => h('li', { class: c.ok ? 'yes' : 'no' }, h('span', {}, c.ok ? 'Есть: ' : 'Поправить: '), c.label)));
 
 const letters = ({ letters: data }, id) => {
-  const { item, nav } = picker('#/writing/letters', data.prompts, id, (i) => `letter:${i.id}`, (i) => data.functions[i.purpose]);
+  const { item, nav } = picker('#writing-letters', data.prompts, id, (i) => `letter:${i.id}`, (i) => data.functions[i.purpose]);
   const tone = data.tones[item.tone];
   const model = data.models.find((m) => m.prompt === item.id);
   const phrases = data.phrases.filter((p) => p.tones.includes(item.tone) && ['open', item.purpose, 'close'].includes(p.function));
@@ -297,7 +297,7 @@ const letters = ({ letters: data }, id) => {
 };
 
 const essays = ({ prompts, vocabulary, cliches }, id) => {
-  const { item, nav } = picker('#/writing/essays', prompts.items, id, (i) => `essay:${i.id}`, (i) => prompts.types[i.type]);
+  const { item, nav } = picker('#writing-essays', prompts.items, id, (i) => `essay:${i.id}`, (i) => prompts.types[i.type]);
   return h('div', {}, nav, editor({
     key: `essay:${item.id}`, minutes: 40, minWords: 250,
     task: h('div', { class: 'task' }, en(item.text, 'p', { class: 'sentence small' }), h('p', { class: 'hint' }, 'Тип: ', en(prompts.types[item.type]))),
