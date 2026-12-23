@@ -1,6 +1,6 @@
 import { h } from './dom.js';
 import { books } from './books.js';
-import { shelf, selectBook } from './shelf.js';
+import { lawn } from './lawn.js';
 import { views, progress } from './views.js';
 
 const app = document.getElementById('app');
@@ -8,7 +8,7 @@ const names = ['vocabulary', 'cliches', 'grammar', 'condense', 'expand', 'letter
 
 const page = (data, book, tab, item) => h('main', { class: 'reading' },
   h('header', {},
-    h('a', { class: 'to-shelf', href: '#shelf' }, '← К полке'),
+    h('a', { class: 'to-shelf', href: '#home' }, '← На лужайку'),
     h('img', { class: 'thumb', src: `assets/books/${book.number}/front.webp`, alt: '' }),
     h('h1', { tabindex: '-1' }, book.title),
     Object.keys(book.tabs).length > 0 && h('nav', { class: 'tabs', 'aria-label': 'Разделы книги' }, Object.entries(book.tabs).map(([id, title]) =>
@@ -28,18 +28,17 @@ const start = async () => {
     const [bookId, ...rest] = location.hash.slice(1).split('-');
     const book = books.find((b) => b.id === bookId);
     if (!book) {
-      app.replaceChildren(shelf(progress(data)));
+      app.replaceChildren(lawn(progress(data)));
       document.title = 'IELTS Writing: тренажёр';
-      if (shown) app.querySelector('[data-pos="center"]').focus({ preventScroll: true });
+      if (shown) app.querySelector(`.spot.${shown}`)?.focus({ preventScroll: true });
     } else {
-      selectBook(book.id);
       const tabs = Object.keys(book.tabs);
       const tab = tabs.length ? (tabs.includes(rest[0]) ? rest[0] : tabs[0]) : '';
       app.replaceChildren(page(data, book, tab, rest.slice(tabs.length ? 1 : 0).join('-')));
       document.title = `${book.title} | IELTS Writing`;
       if (shown !== book.id) app.querySelector('h1').focus({ preventScroll: true });
     }
-    shown = book?.id ?? 'shelf';
+    shown = book?.id ?? 'home';
     scrollTo(0, 0);
   };
   addEventListener('hashchange', render);

@@ -356,6 +356,6 @@ export const progress = (data) => (bookId) => {
     words: () => line(share(data.vocabulary.items.flatMap((i) => i.examples.map((_, n) => `gap:${i.id}:${n}`))), 'Пропуски'),
     grammar: () => line(share(data.grammar.items.flatMap((i) => i.exercises.map((_, n) => `grammar:${i.id}:${n}`))), 'Упражнения'),
     ideas: () => line(share([...data.condense.items.map((i) => `condense:${i.id}`), ...data.expand.items.map((i) => `expand:${i.id}`)]), 'Задания'),
-    writing: () => line(share([...data.letters.prompts.map((i) => `letter:${i.id}`), ...data.prompts.items.map((i) => `essay:${i.id}`)]), 'Письма и эссе'),
+    writing: () => line(share([...data.letters.prompts.map((i) => `letter:${i.id}`), ...data.prompts.items.map((i) => `essay:${i.id}`)]), 'Тексты'),
   }[bookId]();
 };
