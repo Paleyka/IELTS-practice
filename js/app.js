@@ -1,19 +1,17 @@
 import { h } from './dom.js';
 import { books } from './books.js';
 import { lawn } from './lawn.js';
-import { views, progress } from './views.js';
+import { bookPage, progress } from './hub.js';
 
 const app = document.getElementById('app');
-const names = ['vocabulary', 'cliches', 'grammar', 'condense', 'expand', 'letters', 'prompts'];
+const names = ['vocabulary', 'cliches', 'grammar', 'condense', 'expand', 'letters', 'prompts', 'tasks'];
 
-const page = (data, book, tab, item) => h('main', { class: 'reading' },
+const page = (book, { title, node }) => h('main', { class: 'reading' },
   h('header', {},
-    h('a', { class: 'to-shelf', href: '#home' }, '← На лужайку'),
+    h('a', { class: 'to-shelf', href: title ? `#${book.id}` : '#home' }, title ? `← ${book.title}` : '← На лужайку'),
     h('img', { class: 'thumb', src: `assets/books/${book.number}/front.webp`, alt: '' }),
-    h('h1', { tabindex: '-1' }, book.title),
-    Object.keys(book.tabs).length > 0 && h('nav', { class: 'tabs', 'aria-label': 'Разделы книги' }, Object.entries(book.tabs).map(([id, title]) =>
-      h('a', { href: `#${book.id}-${id}`, 'aria-current': id === tab && 'page' }, title)))),
-  h('div', { class: 'sheet-page' }, views[book.id][tab](data, item)));
+    h('h1', { tabindex: '-1', lang: title ? null : 'en' }, title ?? book.title)),
+  h('div', { class: 'sheet-page' }, node));
 
 const start = async () => {
   const loaded = await Promise.all(names.map(async (name) => {
@@ -23,20 +21,23 @@ const start = async () => {
   }));
   const data = Object.fromEntries(loaded);
   let shown = null;
+  let shownPart = null;
   const render = () => {
-    // Адрес: #книга-вкладка-задание, а у книги без вкладок #книга-задание. В id задания могут быть дефисы.
+    // Адрес: #книга-тренировка-задание. В id задания могут быть дефисы.
     const [bookId, ...rest] = location.hash.slice(1).split('-');
     const book = books.find((b) => b.id === bookId);
     if (!book) {
-      app.replaceChildren(lawn(progress(data)));
+      app.replaceChildren(lawn((id) => progress(data, id)));
       document.title = 'IELTS Writing: тренажёр';
+      shownPart = null;
       if (shown) app.querySelector(`.spot.${shown}`)?.focus({ preventScroll: true });
     } else {
-      const tabs = Object.keys(book.tabs);
-      const tab = tabs.length ? (tabs.includes(rest[0]) ? rest[0] : tabs[0]) : '';
-      app.replaceChildren(page(data, book, tab, rest.slice(tabs.length ? 1 : 0).join('-')));
-      document.title = `${book.title} | IELTS Writing`;
-      if (shown !== book.id) app.querySelector('h1').focus({ preventScroll: true });
+      const view = bookPage(data, book.id, rest[0], rest.slice(1).join('-'));
+      app.replaceChildren(page(book, view));
+      document.title = `${view.title ?? book.title} | IELTS Writing`;
+      const place = `${book.id}-${rest[0] ?? ''}`;
+      if (shownPart !== place) app.querySelector('h1').focus({ preventScroll: true });
+      shownPart = place;
     }
     shown = book?.id ?? 'home';
     scrollTo(0, 0);

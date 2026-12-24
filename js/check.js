@@ -32,10 +32,31 @@ export const termForms = (item) => [
 
 export const usesTerm = (text, item) => new RegExp(`\\b(${termForms(item).join('|')})\\b`).test(normalize(text));
 
-// exact — верно; form — слово верное, форма нет; wrong — другое слово.
-export const checkGap = (input, sentence, item) => {
-  if (normalize(input) === normalize(splitGap(sentence).answer)) return 'exact';
-  return new RegExp(`^(${termForms(item).join('|')})$`).test(normalize(input)) ? 'form' : 'wrong';
+// "[pollution|Pollution|почему] is..." -> [{ text }, { text, fix, why }, ...]
+export const parseSpots = (text) => text.split(/(\[[^\]]+\])/).filter(Boolean).map((piece) => {
+  if (piece[0] !== '[') return { text: piece };
+  const [wrong, fix, why] = piece.slice(1, -1).split('|');
+  return { text: wrong, fix, why };
+});
+
+const hasPhrase = (text, phrase) => ` ${text} `.includes(` ${normalize(phrase)} `);
+// Глагол засчитываем и с окончаниями: tackle, tackles, tackled, tackling.
+const hasForm = (text, phrase) => {
+  const target = normalize(phrase);
+  const pattern = target.endsWith('e') ? `${escapeRegExp(target.slice(0, -1))}(?:e|es|ed|ing)` : `${escapeRegExp(target)}(?:s|es|ed|ing)?`;
+  return new RegExp(`(?:^| )${pattern}(?= |$)`).test(text);
+};
+
+// Проверяет только условия задания, а не грамматику целиком.
+export const checkRewrite = (input, task) => {
+  const text = normalize(input);
+  const checks = task.must.map((group) => {
+    const options = group.split('|');
+    return { ok: options.some((o) => hasForm(text, o)), label: `использовать ${options.join(' или ')}` };
+  });
+  if (task.not.length) checks.push({ ok: !task.not.some((n) => hasPhrase(text, n)), label: `обойтись без ${task.not.join(', ')}` });
+  if (task.one) checks.push({ ok: !/[.!?]\s+\S/.test(input.trim()), label: 'уложиться в одно предложение' });
+  return checks;
 };
 
 export const matchesAnswer = (input, answers) => answers.some((a) => normalize(a) === normalize(input));

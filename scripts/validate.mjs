@@ -1,6 +1,6 @@
 // Проверка базы: node scripts/validate.mjs
 import { readFileSync } from 'node:fs';
-import { countWords as words, checkGap, splitGap, usesTerm, fillGap, matchesAnswer, usesPhrase, checkLetter } from '../js/check.js';
+import { countWords as words, parseSpots, checkRewrite, usesTerm, fillGap, matchesAnswer, usesPhrase, checkLetter } from '../js/check.js';
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
 const topics = new Set(['animals', 'cities', 'crime', 'culture', 'economy', 'education', 'environment', 'health', 'media', 'society', 'technology', 'tourism', 'work']);
@@ -32,7 +32,6 @@ for (const item of vocabulary.items) {
   for (const [t, sentence] of item.examples) {
     topic('vocabulary', item, t);
     check((sentence.match(/\{[^{}]+\}/g) ?? []).length === 1, where, 'в примере нужен ровно один {пропуск}');
-    check(checkGap(splitGap(sentence).answer, sentence, item) === 'exact', where, 'сайт не засчитает правильный ответ');
     check(usesTerm(fillGap(sentence), item), where, 'сайт не узнаёт слово в своём же примере');
   }
 }
@@ -112,8 +111,32 @@ for (const item of letters.models) {
   for (const c of checkLetter(item.paragraphs.join('\n\n'), prompt.tone, letters.tones, letters.format.minWords)) check(c.ok, where, c.label);
 }
 
+const tasks = load('tasks');
+uniqueIds('tasks', tasks.items);
+for (const task of tasks.items) {
+  const where = `tasks/${task.id}`;
+  const activity = tasks.activities[task.activity];
+  check(activity, where, 'неизвестная тренировка');
+  const right = (task.options ?? []).filter(([, ok]) => ok).length;
+  const explained = (task.options ?? []).every(([text, , why]) => text && why);
+  if (activity?.type === 'choose') check(right === 1 && explained, where, 'нужен один верный вариант и пояснение к каждому');
+  if (activity?.type === 'multi') check(task.sample && right >= 2 && right < task.options.length && explained, where, 'нужны текст, верные и неверные пункты с пояснениями');
+  if (activity?.type === 'spot') {
+    const spots = parseSpots(task.text).filter((p) => p.fix);
+    check(spots.length >= 2 && spots.every((p) => p.why), where, 'нужно хотя бы два места с пояснением');
+  }
+  if (activity?.type === 'sort') check(task.buckets.every((_, i) => task.entries.some(([, b]) => b === i)) && task.entries.every(([, b]) => task.buckets[b]), where, 'группы и фразы не сходятся');
+  if (activity?.type === 'order') check(new Set(task.parts).size === task.parts.length && task.parts.length >= 4 && task.why, where, 'нужно от четырёх разных частей и пояснение');
+  if (activity?.type === 'rewrite') {
+    for (const c of checkRewrite(task.model, task)) check(c.ok, where, `образец не выполняет условие: ${c.label}`);
+    check(checkRewrite(task.source, task).some((c) => !c.ok), where, 'исходная фраза уже выполняет условия');
+  }
+}
+for (const id of Object.keys(tasks.activities)) check(tasks.items.some((t) => t.activity === id), `tasks/${id}`, 'нет заданий');
+
 const c1 = vocabulary.items.filter((i) => i.level === 'C1').length;
-console.log(`Лексика: ${vocabulary.items.length} (B2 ${vocabulary.items.length - c1}, C1 ${c1})
+console.log(`Интерактивные задания: ${tasks.items.length}, тренировок: ${Object.keys(tasks.activities).length}
+Лексика: ${vocabulary.items.length} (B2 ${vocabulary.items.length - c1}, C1 ${c1})
 Клише: ${cliches.useful.length} полезных, ${cliches.avoid.length} нежелательных
 Грамматика: темы — ${grammar.items.length}, упражнения — ${grammar.items.flatMap((i) => i.exercises).length}
 Сжатие: ${condense.items.length}
