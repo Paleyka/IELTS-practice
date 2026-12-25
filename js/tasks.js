@@ -16,8 +16,7 @@ const prompt = (task) => task.prompt && h('p', { class: 'sentence small', lang: 
 
 // Один верный вариант. После ответа видно, почему выбранный вариант подходит или нет.
 const choose = (task, solved) => {
-  const options = task.keep ? task.options : shuffled(task.options);
-  const list = h('div', { class: 'options' }, options.map(([text, right, why]) => {
+  const list = h('div', { class: 'options' }, shuffled(task.options).map(([text, right, why]) => {
     const note = h('span', { class: 'why' });
     const node = h('button', { type: 'button', class: 'option', onclick: () => {
       node.classList.add(right ? 'right' : 'wrong');
@@ -116,32 +115,6 @@ const sort = (task, solved) => {
   })), status);
 };
 
-// Восстановить порядок предложений.
-const order = (task, solved) => {
-  let pool = shuffled(task.parts);
-  if (pool.every((p, i) => p === task.parts[i])) pool = [...pool].reverse();
-  let placed = [];
-  const source = h('div', { class: 'options' });
-  const target = h('ol', { class: 'placed' });
-  const result = live();
-  const draw = () => {
-    source.replaceChildren(...pool.filter((p) => !placed.includes(p)).map((p) => h('button', { type: 'button', class: 'option', onclick: () => { placed.push(p); result.replaceChildren(); draw(); source.querySelector('button')?.focus(); } }, en(p))));
-    target.replaceChildren(...placed.map((p) => h('li', {}, h('button', { type: 'button', class: 'option', title: 'Вернуть', onclick: () => { placed = placed.filter((x) => x !== p); result.replaceChildren(); draw(); } }, en(p)))));
-    if (placed.length < task.parts.length) return;
-    const wrong = placed.findIndex((p, i) => p !== task.parts[i]);
-    if (wrong < 0) {
-      target.querySelectorAll('button').forEach((b) => { b.disabled = true; b.classList.add('right'); });
-      result.replaceChildren(verdict('good', h('p', {}, 'Логика восстановлена.'), h('p', {}, task.why)));
-      solved();
-      return;
-    }
-    result.replaceChildren(verdict('mixed', h('p', {}, wrong ? `Первые верные: ${wrong}. Дальше порядок другой.` : 'Начало другое. Ищите предложение, которому не нужны отсылки к предыдущим.'),
-      button(wrong ? 'Оставить верные' : 'Начать заново', () => { placed = placed.slice(0, wrong); result.replaceChildren(); draw(); }, 'line')));
-  };
-  draw();
-  return h('div', {}, target, source, result);
-};
-
 // Переписать с условиями. Условия проверяются, язык сравнивается с образцом.
 const rewrite = (task, solved) => {
   const key = `task:${task.id}`;
@@ -161,4 +134,4 @@ const rewrite = (task, solved) => {
     text, h('div', { class: 'actions' }, button('Проверить', check), button('Показать образец', () => result.replaceChildren(verdict('mixed', model())), 'line')), result);
 };
 
-export const types = { choose, multi, spot, sort, order, rewrite };
+export const types = { choose, multi, spot, sort, rewrite };

@@ -19,10 +19,11 @@ const row = (href, { title, about }, share) => h('li', {}, h('a', { href }, h('b
 
 const hub = (data, bookId) => {
   const own = Object.entries(screens[bookId]);
+  const activities = activitiesOf(data, bookId);
   return h('section', {},
-    h('div', { class: 'mix' }, h('p', {}, h('b', {}, 'Нет времени выбирать?'), ` ${MIX} заданий разных типов, сначала те, что вы ещё не делали.`), link(`#${bookId}-mix`, 'Смешанная тренировка', { class: 'btn btn-solid' })),
+    activities.length > 0 && h('div', { class: 'mix' }, h('p', {}, h('b', {}, 'Нет времени выбирать?'), ` ${MIX} заданий разных типов, сначала те, что вы ещё не делали.`), link(`#${bookId}-mix`, 'Смешанная тренировка', { class: 'btn btn-solid' })),
     h('ul', { class: 'toc' },
-      activitiesOf(data, bookId).map(([id, a]) => row(`#${bookId}-${id}`, a, count(tasksOf(data, id).map(key)))),
+      activities.map(([id, a]) => row(`#${bookId}-${id}`, a, count(tasksOf(data, id).map(key)))),
       own.filter(([, s]) => !s.reference).map(([id, s]) => row(`#${bookId}-${id}`, s, count(s.ids(data))))),
     own.some(([, s]) => s.reference) && [h('h2', {}, 'Справочник'), h('ul', { class: 'toc' }, own.filter(([, s]) => s.reference).map(([id, s]) => row(`#${bookId}-${id}`, s)))]);
 };
@@ -80,7 +81,7 @@ const mix = (data, bookId) => {
 
 // Возвращает заголовок и содержимое для адреса #книга-тренировка-задание.
 export const bookPage = (data, bookId, part, itemId) => {
-  if (part === 'mix') return { title: 'Смешанная тренировка', node: mix(data, bookId) };
+  if (part === 'mix' && activitiesOf(data, bookId).length) return { title: 'Смешанная тренировка', node: mix(data, bookId) };
   const activity = data.tasks.activities[part];
   if (activity?.book === bookId) return { title: activity.title, node: activityPage(data, bookId, part, itemId) };
   const screen = Object.hasOwn(screens[bookId], part ?? '') && screens[bookId][part];

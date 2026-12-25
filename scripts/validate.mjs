@@ -126,7 +126,6 @@ for (const task of tasks.items) {
     check(spots.length >= 2 && spots.every((p) => p.why), where, 'нужно хотя бы два места с пояснением');
   }
   if (activity?.type === 'sort') check(task.buckets.every((_, i) => task.entries.some(([, b]) => b === i)) && task.entries.every(([, b]) => task.buckets[b]), where, 'группы и фразы не сходятся');
-  if (activity?.type === 'order') check(new Set(task.parts).size === task.parts.length && task.parts.length >= 4 && task.why, where, 'нужно от четырёх разных частей и пояснение');
   if (activity?.type === 'rewrite') {
     for (const c of checkRewrite(task.model, task)) check(c.ok, where, `образец не выполняет условие: ${c.label}`);
     check(checkRewrite(task.source, task).some((c) => !c.ok), where, 'исходная фраза уже выполняет условия');

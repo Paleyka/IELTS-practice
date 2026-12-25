@@ -157,10 +157,6 @@ a.btn{display:inline-grid;place-items:center;text-decoration:none}
 .why:empty{display:none}
 .option input{width:1.1rem;height:1.1rem;vertical-align:-.15em;accent-color:var(--red)}
 .sample{white-space:pre-line}
-.placed{display:grid;gap:.6rem;padding-left:1.6rem;font-weight:700}
-.placed:empty{display:none}
-.placed .option{font-weight:400;border-color:var(--ink)}
-.sheet-page .placed li+li{margin:0}
 .spot-text{font-size:1.2rem;line-height:2}
 .word{padding:.1rem .12rem;border:0;border-radius:3px;background:none;cursor:pointer;text-align:left}
 .word:hover:not(:disabled){background:#e4eec6}
