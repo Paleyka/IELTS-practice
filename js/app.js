@@ -1,17 +1,16 @@
 import { h } from './dom.js';
 import { books } from './books.js';
-import { lawn } from './lawn.js';
+import { home, photo } from './home.js';
 import { bookPage, progress } from './hub.js';
 
 const app = document.getElementById('app');
 const names = ['vocabulary', 'cliches', 'grammar', 'condense', 'expand', 'letters', 'prompts', 'tasks'];
 
 const page = (book, { title, node }) => h('main', { class: 'reading' },
-  h('header', {},
-    h('a', { class: 'to-shelf', href: title ? `#${book.id}` : '#home' }, title ? `← ${book.title}` : '← На лужайку'),
-    h('img', { class: 'thumb', src: `assets/books/${book.number}/front.webp`, alt: '' }),
-    h('h1', { tabindex: '-1', lang: title ? null : 'en' }, title ?? book.title)),
-  h('div', { class: 'sheet-page' }, node));
+  h('a', { class: 'to-shelf', href: title ? `#${book.id}` : '#home' }, title ? `← ${book.title}` : '← На главную'),
+  h('div', { class: `sheet-page ${title ? '' : 'cover'}` },
+    h('header', {}, h('h1', { tabindex: '-1', lang: title ? null : 'en' }, title ?? book.title), !title && photo(book, true)),
+    node));
 
 const start = async () => {
   const loaded = await Promise.all(names.map(async (name) => {
@@ -27,10 +26,10 @@ const start = async () => {
     const [bookId, ...rest] = location.hash.slice(1).split('-');
     const book = books.find((b) => b.id === bookId);
     if (!book) {
-      app.replaceChildren(lawn((id) => progress(data, id)));
+      app.replaceChildren(home((id) => progress(data, id)));
       document.title = 'IELTS Writing: тренажёр';
       shownPart = null;
-      if (shown) app.querySelector(`.spot.${shown}`)?.focus({ preventScroll: true });
+      if (shown) app.querySelector(`.card.${shown}`)?.focus({ preventScroll: true });
     } else {
       const view = bookPage(data, book.id, rest[0], rest.slice(1).join('-'));
       app.replaceChildren(page(book, view));
