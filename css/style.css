@@ -188,3 +188,13 @@ a.btn{display:inline-grid;place-items:center;text-decoration:none}
   .cover .clipped::after{width:1.5rem;height:3.8rem;top:-1.1rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Этапы, повторение, своё предложение */
+.stage{margin-top:2.2rem}
+.stage .hint{margin-top:.2rem}
+.mix+.mix{margin-top:1.2rem}
+.mix.again{background:var(--teal-soft);transform:rotate(.5deg)}
+.after>*+*{margin-top:1rem}
+.own{display:block;padding:1rem 1.1rem;background:var(--yellow-soft)}
+.own textarea{margin-top:.6rem}
+.own small{display:block;margin-top:.4rem;font-size:.875rem;color:var(--ink-soft)}

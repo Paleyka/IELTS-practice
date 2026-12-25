@@ -1,4 +1,5 @@
-// Интерактивные задания из data/tasks.json. Каждый тип: (задание, solved) => узел.
+// Интерактивные задания из data/tasks.json. Каждый тип: (задание, solved, slip) => узел.
+// solved(own) — задание закончено, own = false, если ответ открыли. slip() — была ошибка, задание вернётся на повторение.
 import { h, en, button, verdict } from './dom.js';
 import { parseSpots, checkRewrite, countWords } from './check.js';
 import { getDraft, setDraft } from './store.js';
@@ -15,15 +16,15 @@ const shuffled = (list) => {
 const prompt = (task) => task.prompt && h('p', { class: 'sentence small', lang: /[а-яё]/i.test(task.prompt) ? null : 'en' }, task.prompt);
 
 // Один верный вариант. После ответа видно, почему выбранный вариант подходит или нет.
-const choose = (task, solved) => {
+const choose = (task, solved, slip) => {
   const list = h('div', { class: 'options' }, shuffled(task.options).map(([text, right, why]) => {
     const note = h('span', { class: 'why' });
     const node = h('button', { type: 'button', class: 'option', onclick: () => {
       node.classList.add(right ? 'right' : 'wrong');
       note.textContent = why;
-      if (!right) return;
+      if (!right) return slip();
       list.querySelectorAll('.option').forEach((o) => { o.disabled = true; });
-      solved();
+      return solved();
     } }, en(text), note);
     return node;
   }));
@@ -31,7 +32,7 @@ const choose = (task, solved) => {
 };
 
 // Несколько верных вариантов по образцу текста.
-const multi = (task, solved) => {
+const multi = (task, solved, slip) => {
   const result = live();
   const rows = task.options.map(([text, right, why]) => {
     const box = h('input', { type: 'checkbox' });
@@ -48,6 +49,7 @@ const multi = (task, solved) => {
       r.note.textContent = `${r.right ? 'Снижает балл.' : 'Не проблема.'} ${r.why}`;
     });
     action.remove();
+    if (missed + extra) slip();
     solved();
     return result.replaceChildren(verdict(missed + extra ? 'mixed' : 'good', missed + extra ? `Пропущено: ${missed}. Отмечено зря: ${extra}. Прочитайте пояснения.` : 'Всё замечено верно.'));
   };
@@ -56,7 +58,7 @@ const multi = (task, solved) => {
 };
 
 // Нажать на проблемные места в тексте.
-const spot = (task, solved) => {
+const spot = (task, solved, slip) => {
   const pieces = parseSpots(task.text);
   const total = pieces.filter((p) => p.fix).length;
   let found = 0;
@@ -83,12 +85,14 @@ const spot = (task, solved) => {
       if (!/\w/.test(word)) return word;
       const node = h('button', { type: 'button', class: 'word', onclick: () => {
         node.classList.add('fine');
+        slip();
         status.textContent = `Здесь всё в порядке. Найдено ${found} из ${total}`;
       } }, word);
       return node;
     });
   }));
   const action = h('div', { class: 'actions' }, button('Показать остальные', () => {
+    slip();
     targets.forEach(([piece, node]) => reveal(piece, node, false));
     status.textContent = 'Все места показаны ниже.';
   }, 'line'));
@@ -96,30 +100,47 @@ const spot = (task, solved) => {
 };
 
 // Разложить по группам: у каждой фразы свой ряд кнопок.
-const sort = (task, solved) => {
+const sort = (task, solved, slip) => {
   let left = task.entries.length;
   const status = h('p', { class: 'counter', 'aria-live': 'polite' }, `Осталось: ${left}`);
+  const why = live();
   return h('div', {}, prompt(task), h('ul', { class: 'sort' }, shuffled(task.entries).map(([text, bucket]) => {
     const row = h('li', {}, en(text), h('div', { class: 'buckets', role: 'group', 'aria-label': text }, task.buckets.map((name, i) => {
       const node = h('button', { type: 'button', onclick: () => {
-        if (i !== bucket) { node.classList.add('wrong'); node.disabled = true; status.textContent = `Не сюда. Осталось: ${left}`; return; }
+        if (i !== bucket) { slip(); node.classList.add('wrong'); node.disabled = true; status.textContent = `Не сюда. Осталось: ${left}`; return; }
         node.classList.add('right');
         row.querySelectorAll('button').forEach((b) => { b.disabled = true; });
         left -= 1;
         status.textContent = left ? `Верно. Осталось: ${left}` : 'Всё разложено.';
-        if (!left) solved();
+        if (left) return;
+        if (task.why) why.replaceChildren(verdict('plain', task.why));
+        solved();
       } }, name);
       return node;
     })));
     return row;
-  })), status);
+  })), status, why);
 };
 
 // Переписать с условиями. Условия проверяются, язык сравнивается с образцом.
-const rewrite = (task, solved) => {
+const rewrite = (task, solved, slip) => {
   const key = `task:${task.id}`;
   const result = live();
   const model = () => h('p', {}, 'Один из вариантов: ', en(task.model, 'b'));
+  // Подсказки по нарастающей: направление, начало фразы и только потом образец.
+  const hints = [
+    () => h('p', {}, task.hint),
+    () => h('p', {}, 'Можно начать так: ', en(`${task.model.split(' ').slice(0, 3).join(' ')} …`, 'b')),
+    () => { slip(); return model(); },
+  ];
+  const labels = ['Подсказка', 'Как начать', 'Показать образец'];
+  let used = 0;
+  const helpText = live();
+  const help = button(labels[0], () => {
+    helpText.replaceChildren(verdict('mixed', hints.slice(used === 2 ? 2 : 0, used + 1).map((f) => f())));
+    used += 1;
+    if (used < hints.length) help.textContent = labels[used]; else help.remove();
+  }, 'line');
   const text = h('textarea', { rows: 3, lang: 'en', spellcheck: 'false', 'aria-label': 'Ваш вариант', value: getDraft(key), oninput: (e) => setDraft(key, e.target.value) });
   const rules = checkRewrite('', task).map((c) => c.label);
   const check = () => {
@@ -131,7 +152,7 @@ const rewrite = (task, solved) => {
     return result.replaceChildren(verdict('good', h('p', {}, 'Условия выполнены. Сравните грамматику и смысл с образцом.'), model()));
   };
   return h('div', {}, en(task.source, 'p', { class: 'sentence small' }), h('p', {}, 'Нужно ', rules.map((r, i) => [i > 0 && '; ', h('b', {}, r)]), '.'),
-    text, h('div', { class: 'actions' }, button('Проверить', check), button('Показать образец', () => result.replaceChildren(verdict('mixed', model())), 'line')), result);
+    text, h('div', { class: 'actions' }, button('Проверить', check), help), helpText, result);
 };
 
 export const types = { choose, multi, spot, sort, rewrite };

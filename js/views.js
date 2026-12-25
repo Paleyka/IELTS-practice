@@ -1,5 +1,5 @@
 import { h, en, button, link, verdict, picker } from './dom.js';
-import { countWords, fillGap, usesTerm, matchesAnswer, usesPhrase, checkLetter } from './check.js';
+import { countWords, fillGap, usesTerm, matchesAnswer, matchingStart, checkRewrite, usesPhrase, checkLetter } from './check.js';
 import { isDone, setDone, getDraft, setDraft } from './store.js';
 
 const plural = (n, one, few, many) => {
@@ -67,15 +67,42 @@ const grammarList = ({ grammar }) => h('ol', { class: 'toc' }, grammar.items.map
   return h('li', {}, link(`#grammar-rules-${item.id}`, [h('b', {}, item.title), h('span', {}, item.why), h('small', {}, `${done} из ${item.exercises.length}`)].reduce((f, n) => (f.append(n), f), document.createDocumentFragment())));
 }));
 
+// Своё предложение на правило: проверяются только условия.
+const openExercise = (item, task, i) => {
+  const id = `grammar:${item.id}:${i}`;
+  const text = area('Ваше предложение', { rows: 2, value: getDraft(id), oninput: (e) => setDraft(id, e.target.value) });
+  const result = h('div', { 'aria-live': 'polite' });
+  const check = () => {
+    if (!text.value.trim()) return text.focus();
+    const failed = checkRewrite(text.value, task).filter((c) => !c.ok).map((c) => c.label);
+    if (countWords(text.value) < 5) failed.push('написать полное предложение');
+    if (failed.length) return result.replaceChildren(verdict('mixed', `Осталось: ${failed.join('; ')}.`));
+    setDone(id);
+    return result.replaceChildren(verdict('good', h('p', {}, 'Конструкция на месте. Сравните грамматику с примером.'), h('p', {}, 'Пример: ', en(task.model, 'b'))));
+  };
+  return h('li', {}, h('p', { class: 'hint' }, 'Своё предложение'), h('p', { class: 'sentence small' }, task.task), text,
+    h('div', { class: 'actions' }, button('Проверить', check), button('Подсказка', () => result.replaceChildren(verdict('mixed', task.hint)), 'line')), result);
+};
+
 const exercise = (item, task, i) => {
+  if (task.must) return openExercise(item, task, i);
   const id = `grammar:${item.id}:${i}`;
   const text = area('Ваш вариант', { rows: 2, value: getDraft(id), oninput: (e) => setDraft(id, e.target.value) });
   const result = h('div', { 'aria-live': 'polite' });
   const answers = () => h('p', {}, 'Образец: ', task.answers.map((a, n) => [n > 0 && ' / ', en(a, 'b')]));
+  let tries = 0;
   const check = () => {
     if (!text.value.trim()) return text.focus();
     const ok = matchesAnswer(text.value, task.answers);
     if (ok) setDone(id);
+    tries += 1;
+    // С первой попытки ответ не открываем: показываем, докуда всё верно, и схему.
+    if (!ok && tries === 1) {
+      const start = matchingStart(text.value, task.answers);
+      return result.replaceChildren(verdict('mixed',
+        h('p', {}, start ? ['Начало совпадает с образцом: ', en(start, 'b'), '. Проверьте, что идёт дальше.'] : 'С образцом расходится уже первое слово.'),
+        h('p', {}, 'Схема: ', h('b', {}, item.pattern)), h('p', {}, 'Попробуйте ещё раз, потом покажем образец.')));
+    }
     return result.replaceChildren(ok
       ? verdict('good', 'Верно.')
       : verdict('mixed', h('p', {}, 'Отличается от образца. Это не обязательно ошибка: сравните конструкцию.'), answers(), button('Мой вариант тоже верный', () => { setDone(id); result.replaceChildren(verdict('good', 'Засчитано.')); }, 'line')));
@@ -298,21 +325,21 @@ const letterPhrases = ({ letters: data }) => filtered(data.functions, data.phras
 // Экраны, которые не строятся из data/tasks.json. ids нужны для прогресса.
 export const screens = {
   words: {
-    phrases: { title: 'Фразы в деле', about: 'Написать свои предложения с фразами, на которых держится эссе', view: phraseTrainer, ids: (d) => d.cliches.useful.map((i) => `phrase:${i.id}`) },
+    phrases: { title: 'Фразы в деле', about: 'Написать свои предложения с фразами, на которых держится эссе', stage: 3, view: phraseTrainer, ids: (d) => d.cliches.useful.map((i) => `phrase:${i.id}`) },
     list: { title: 'Словарь', about: '65 слов B2–C1 с сочетаниями и примерами', view: wordList, reference: true },
     avoid: { title: 'Чем заменить штампы', about: 'Восемь фраз, которые лучше забыть', view: avoidList, reference: true },
   },
   grammar: {
-    rules: { title: 'Конструкции для эссе', about: 'Двенадцать тем: правило, ошибка, трансформации', view: grammarTopic, ids: (d) => d.grammar.items.flatMap((i) => i.exercises.map((_, n) => `grammar:${i.id}:${n}`)) },
+    rules: { title: 'Конструкции для эссе', about: 'Двенадцать тем: правило, ошибка, четыре упражнения', stage: 2, view: grammarTopic, ids: (d) => d.grammar.items.flatMap((i) => i.exercises.map((_, n) => `grammar:${i.id}:${n}`)) },
   },
   ideas: {
     condense: { title: 'Сжать мысль', about: 'Передать длинный текст одним коротким предложением', view: condense, ids: (d) => d.condense.items.map((i) => `condense:${i.id}`) },
     expand: { title: 'Развить мысль', about: 'Вырастить из короткой фразы целый абзац', view: expand, ids: (d) => d.expand.items.map((i) => `expand:${i.id}`) },
   },
   writing: {
-    tone: { title: 'Сменить тон', about: 'Переписать фразу для другого адресата', view: tone, ids: (d) => d.letters.toneShift.map((i) => `tone:${i.id}`) },
-    letters: { title: 'Письмо целиком', about: 'Task 1: план, 20 минут, проверка', view: letters, ids: (d) => d.letters.prompts.map((i) => `letter:${i.id}`) },
-    essays: { title: 'Эссе целиком', about: 'Task 2: план, 40 минут, проверка', view: essays, ids: (d) => d.prompts.items.map((i) => `essay:${i.id}`) },
+    tone: { title: 'Сменить тон', about: 'Переписать фразу для другого адресата', stage: 2, view: tone, ids: (d) => d.letters.toneShift.map((i) => `tone:${i.id}`) },
+    letters: { title: 'Письмо целиком', about: 'Task 1: план, 20 минут, проверка', stage: 3, view: letters, ids: (d) => d.letters.prompts.map((i) => `letter:${i.id}`) },
+    essays: { title: 'Эссе целиком', about: 'Task 2: план, 40 минут, проверка', stage: 3, view: essays, ids: (d) => d.prompts.items.map((i) => `essay:${i.id}`) },
     phrases: { title: 'Фразы для писем', about: '26 фраз по целям и тону', view: letterPhrases, reference: true },
   },
 };

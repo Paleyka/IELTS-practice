@@ -51,7 +51,13 @@ for (const item of grammar.items) {
   required('grammar', item, ['title', 'pattern', 'why', 'rule', 'example', 'exercises']);
   level('grammar', item);
   check(item.mistake?.wrong && item.mistake?.right, `grammar/${item.id}`, 'нет разбора ошибки');
-  for (const e of item.exercises) check(e.task && e.source && e.answers?.length, `grammar/${item.id}`, 'неполное упражнение');
+  for (const e of item.exercises) {
+    const where = `grammar/${item.id}`;
+    if (!e.must) { check(e.task && e.source && e.answers?.length, where, 'неполное упражнение'); continue; }
+    check(e.task && e.hint && e.model, where, 'неполное открытое упражнение');
+    for (const c of checkRewrite(e.model, e)) check(c.ok, where, `пример не выполняет условие: ${c.label}`);
+  }
+  check(item.exercises.some((e) => e.must), `grammar/${item.id}`, 'нет упражнения на своё предложение');
 }
 
 const condense = load('condense');
@@ -127,10 +133,12 @@ for (const task of tasks.items) {
   }
   if (activity?.type === 'sort') check(task.buckets.every((_, i) => task.entries.some(([, b]) => b === i)) && task.entries.every(([, b]) => task.buckets[b]), where, 'группы и фразы не сходятся');
   if (activity?.type === 'rewrite') {
+    check(task.hint, where, 'нет подсказки');
     for (const c of checkRewrite(task.model, task)) check(c.ok, where, `образец не выполняет условие: ${c.label}`);
     check(checkRewrite(task.source, task).some((c) => !c.ok), where, 'исходная фраза уже выполняет условия');
   }
 }
+for (const [id, a] of Object.entries(tasks.activities)) check([1, 2, 3].includes(a.stage), `tasks/${id}`, 'не указан этап');
 for (const id of Object.keys(tasks.activities)) check(tasks.items.some((t) => t.activity === id), `tasks/${id}`, 'нет заданий');
 
 const c1 = vocabulary.items.filter((i) => i.level === 'C1').length;

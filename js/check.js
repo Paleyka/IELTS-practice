@@ -61,6 +61,17 @@ export const checkRewrite = (input, task) => {
 
 export const matchesAnswer = (input, answers) => answers.some((a) => normalize(a) === normalize(input));
 
+// Начало ответа, которое уже совпадает с одним из образцов.
+export const matchingStart = (input, answers) => {
+  const words = normalize(input).split(' ');
+  const best = Math.max(...answers.map((a) => {
+    const target = normalize(a).split(' ');
+    const at = words.findIndex((w, i) => w !== target[i]);
+    return at < 0 ? words.length : at;
+  }));
+  return words.slice(0, best).join(' ');
+};
+
 // Неизменяемые части фразы-шаблона, например ["while i accept that", "i believe that"].
 export const phraseParts = (item) => item.must ?? item.phrase.split('…').map(normalize).filter(Boolean);
 
