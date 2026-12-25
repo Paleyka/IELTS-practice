@@ -1,6 +1,6 @@
 // Проверка базы: node scripts/validate.mjs
 import { readFileSync } from 'node:fs';
-import { countWords as words, parseSpots, checkRewrite, usesTerm, fillGap, matchesAnswer, usesPhrase, checkLetter } from '../js/check.js';
+import { countWords as words, parseSpots, parseMarks, checkRewrite, usesTerm, fillGap, matchesAnswer, usesPhrase, checkLetter } from '../js/check.js';
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
 const topics = new Set(['animals', 'cities', 'crime', 'culture', 'economy', 'education', 'environment', 'health', 'media', 'society', 'technology', 'tourism', 'work']);
@@ -131,6 +131,11 @@ for (const task of tasks.items) {
     const spots = parseSpots(task.text).filter((p) => p.fix);
     check(spots.length >= 2 && spots.every((p) => p.why), where, 'нужно хотя бы два места с пояснением');
   }
+  if (activity?.type === 'punctuate') {
+    const slots = parseMarks(task.text).filter((p) => p.why);
+    check(slots.filter((s) => s.mark).length >= 2 && slots.some((s) => !s.mark), where, 'нужны хотя бы два знака и одна ловушка');
+    check(!/[{}]/.test(parseMarks(task.text).map((p) => p.text ?? '').join('')), where, 'не разобран знак в тексте');
+  }
   if (activity?.type === 'sort') check(task.buckets.every((_, i) => task.entries.some(([, b]) => b === i)) && task.entries.every(([, b]) => task.buckets[b]), where, 'группы и фразы не сходятся');
   if (activity?.type === 'rewrite') {
     check(task.hint, where, 'нет подсказки');
@@ -141,11 +146,20 @@ for (const task of tasks.items) {
 for (const [id, a] of Object.entries(tasks.activities)) check([1, 2, 3].includes(a.stage), `tasks/${id}`, 'не указан этап');
 for (const id of Object.keys(tasks.activities)) check(tasks.items.some((t) => t.activity === id), `tasks/${id}`, 'нет заданий');
 
+const punctuation = load('punctuation');
+uniqueIds('punctuation', punctuation.items);
+for (const item of punctuation.items) {
+  required('punctuation', item, ['title', 'rule', 'right', 'wrong']);
+  check(item.group in punctuation.groups, `punctuation/${item.id}`, 'неизвестная группа');
+  check(!item.drill || item.drill in tasks.activities, `punctuation/${item.id}`, 'нет такой тренировки');
+}
+
 const c1 = vocabulary.items.filter((i) => i.level === 'C1').length;
 console.log(`Интерактивные задания: ${tasks.items.length}, тренировок: ${Object.keys(tasks.activities).length}
 Лексика: ${vocabulary.items.length} (B2 ${vocabulary.items.length - c1}, C1 ${c1})
 Клише: ${cliches.useful.length} полезных, ${cliches.avoid.length} нежелательных
 Грамматика: темы — ${grammar.items.length}, упражнения — ${grammar.items.flatMap((i) => i.exercises).length}
+Пунктуация: карточки — ${punctuation.items.length}
 Сжатие: ${condense.items.length}
 Развитие: ${expand.items.length}
 Темы эссе: ${prompts.items.length}

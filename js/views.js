@@ -131,6 +131,19 @@ const grammarTopic = (data, id) => {
     next && link(`#grammar-rules-${next.id}`, `Дальше: ${next.title} →`, { class: 'next-link' }));
 };
 
+/* Пунктуация: карточки */
+const showMarks = (text, tag) => en(text.split(/([,;:’])/).map((p, i) => (i % 2 ? h('mark', {}, p) : p)), tag);
+
+const punctuation = ({ punctuation: data, tasks }) => h('section', {},
+  h('p', { class: 'lead' }, 'Прочитайте карточку, найдите знак в примере и сразу попробуйте на практике.'),
+  Object.entries(data.groups).map(([group, title]) => h('div', { class: 'stage' }, h('h2', {}, title),
+    h('div', { class: 'rule-cards' }, data.items.filter((i) => i.group === group).map((item) => h('article', { class: 'rule-card' },
+      h('h3', {}, item.title), h('p', {}, item.rule),
+      h('p', { class: 'yes' }, h('small', {}, 'Верно'), showMarks(item.right, 'b')),
+      h('p', { class: 'no' }, h('small', {}, 'Ошибка'), showMarks(item.wrong, 'span')),
+      item.drill && link(`#grammar-${item.drill}`, `${tasks.activities[item.drill].title} →`, { class: 'next-link' })))))),
+  h('p', {}, 'Подробнее о who, which и that: ', link('#grammar-rules-relative-clauses', 'правило и упражнения')));
+
 /* Сжать и развить */
 const condense = ({ condense: data }, id) => {
   const { item, nav, next } = picker('#ideas-condense', data.items, id, (i) => `condense:${i.id}`, (i) => i.keyPoints[0]);
@@ -330,6 +343,7 @@ export const screens = {
     avoid: { title: 'Чем заменить штампы', about: 'Восемь фраз, которые лучше забыть', view: avoidList, reference: true },
   },
   grammar: {
+    punctuation: { title: 'Карточки с правилами', about: 'Запятая, точка с запятой, relative clauses: коротко и с примерами', group: 'Пунктуация', view: punctuation },
     rules: { title: 'Конструкции для эссе', about: 'Двенадцать тем: правило, ошибка, четыре упражнения', stage: 2, view: grammarTopic, ids: (d) => d.grammar.items.flatMap((i) => i.exercises.map((_, n) => `grammar:${i.id}:${n}`)) },
   },
   ideas: {

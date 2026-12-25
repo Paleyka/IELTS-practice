@@ -25,17 +25,20 @@ const hub = (data, bookId) => {
   const due = dueOf(data, bookId).length;
   const entries = [
     ...own.filter(([, s]) => s.stage === 1).map(([id, s]) => ({ stage: 1, node: row(`#${bookId}-${id}`, s, count(s.ids(data))) })),
-    ...activities.map(([id, a]) => ({ stage: a.stage, node: row(`#${bookId}-${id}`, a, count(tasksOf(data, id).map(key))) })),
-    ...own.filter(([, s]) => !s.reference && s.stage !== 1).map(([id, s]) => ({ stage: s.stage, node: row(`#${bookId}-${id}`, s, count(s.ids(data))) })),
+    ...activities.map(([id, a]) => ({ stage: a.stage, group: a.group, node: row(`#${bookId}-${id}`, a, count(tasksOf(data, id).map(key))) })),
+    ...own.filter(([, s]) => !s.reference && !s.group && s.stage !== 1).map(([id, s]) => ({ stage: s.stage, node: row(`#${bookId}-${id}`, s, count(s.ids(data))) })),
   ];
+  const groups = [...new Set(activities.map(([, a]) => a.group).filter(Boolean))];
   const staged = activities.length > 0;
   return h('section', {},
     activities.length > 0 && h('div', { class: 'mix' }, h('p', {}, h('b', {}, 'Нет времени выбирать?'), ` ${MIX} заданий разных типов, сначала те, что вы ещё не делали.`), link(`#${bookId}-mix`, 'Смешанная тренировка', { class: 'btn btn-solid' })),
     due > 0 && h('div', { class: 'mix again' }, h('p', {}, h('b', {}, `Пора повторить: ${due}.`), ' Здесь раньше были ошибки.'), link(`#${bookId}-review`, 'Повторить', { class: 'btn btn-solid' })),
     staged ? Object.entries(STAGES).map(([n, [title, about]]) => {
-      const rows = entries.filter((e) => e.stage === Number(n));
+      const rows = entries.filter((e) => !e.group && e.stage === Number(n));
       return rows.length > 0 && h('div', { class: 'stage' }, h('h2', {}, title), h('p', { class: 'hint' }, about), h('ul', { class: 'toc' }, rows.map((e) => e.node)));
     }) : h('ul', { class: 'toc' }, entries.map((e) => e.node)),
+    groups.map((name) => h('div', { class: 'stage' }, h('h2', {}, name), h('p', { class: 'hint' }, 'Карточки с правилами и практика на заданиях IELTS'),
+      h('ul', { class: 'toc' }, own.filter(([, s]) => s.group === name).map(([id, s]) => row(`#${bookId}-${id}`, s)), entries.filter((e) => e.group === name).map((e) => e.node)))),
     own.some(([, s]) => s.reference) && [h('h2', {}, 'Справочник'), h('ul', { class: 'toc' }, own.filter(([, s]) => s.reference).map(([id, s]) => row(`#${bookId}-${id}`, s)))]);
 };
 

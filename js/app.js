@@ -4,7 +4,7 @@ import { home, photo } from './home.js';
 import { bookPage, progress } from './hub.js';
 
 const app = document.getElementById('app');
-const names = ['vocabulary', 'cliches', 'grammar', 'condense', 'expand', 'letters', 'prompts', 'tasks'];
+const names = ['vocabulary', 'cliches', 'grammar', 'punctuation', 'condense', 'expand', 'letters', 'prompts', 'tasks'];
 
 const page = (book, { title, node }) => h('main', { class: 'reading' },
   h('a', { class: 'to-shelf', href: title ? `#${book.id}` : '#home' }, title ? `← ${book.title}` : '← На главную'),

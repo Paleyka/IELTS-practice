@@ -1,7 +1,7 @@
 // Интерактивные задания из data/tasks.json. Каждый тип: (задание, solved, slip) => узел.
 // solved(own) — задание закончено, own = false, если ответ открыли. slip() — была ошибка, задание вернётся на повторение.
 import { h, en, button, verdict } from './dom.js';
-import { parseSpots, checkRewrite, countWords } from './check.js';
+import { parseSpots, parseMarks, checkRewrite, countWords } from './check.js';
 import { getDraft, setDraft } from './store.js';
 
 const live = () => h('div', { 'aria-live': 'polite' });
@@ -13,6 +13,7 @@ const shuffled = (list) => {
   }
   return copy;
 };
+const context = (task) => task.context && h('p', { class: 'context', lang: /[а-яё]/i.test(task.context) ? null : 'en' }, task.context);
 const prompt = (task) => task.prompt && h('p', { class: 'sentence small', lang: /[а-яё]/i.test(task.prompt) ? null : 'en' }, task.prompt);
 
 // Один верный вариант. После ответа видно, почему выбранный вариант подходит или нет.
@@ -96,7 +97,7 @@ const spot = (task, solved, slip) => {
     targets.forEach(([piece, node]) => reveal(piece, node, false));
     status.textContent = 'Все места показаны ниже.';
   }, 'line'));
-  return h('div', {}, text, status, action, notes);
+  return h('div', {}, context(task), text, status, action, notes);
 };
 
 // Разложить по группам: у каждой фразы свой ряд кнопок.
@@ -122,6 +123,50 @@ const sort = (task, solved, slip) => {
   })), status, why);
 };
 
+// Расставить знаки: каждое нажатие меняет знак между словами.
+const MARKS = ['', ',', ';'];
+const MARK_NAMES = { '': 'ничего', ',': 'запятая', ';': 'точка с запятой' };
+const punctuate = (task, solved, slip) => {
+  const result = live();
+  const slots = [];
+  let last = '';
+  let failures = 0;
+  const text = h('p', { class: 'spot-text', lang: 'en' }, parseMarks(task.text).map((piece) => {
+    if (piece.text) { last = piece.text; return piece.text; }
+    const word = last.trim().split(' ').pop();
+    const slot = { ...piece, word, value: '' };
+    slot.set = (value) => {
+      slot.value = value;
+      slot.node.textContent = value;
+      slot.node.classList.toggle('empty', !value);
+      slot.node.classList.remove('wrong');
+      slot.node.setAttribute('aria-label', `После ${word}: ${MARK_NAMES[value]}`);
+    };
+    slot.node = h('button', { type: 'button', class: 'slot', onclick: () => slot.set(MARKS[(MARKS.indexOf(slot.value) + 1) % MARKS.length]) });
+    slot.set('');
+    slots.push(slot);
+    return slot.node;
+  }));
+  const reasons = (list) => h('ul', {}, list.map((s) => h('li', {}, 'После ', en(s.word, 'b'), ': ', s.why)));
+  const finish = (own) => {
+    slots.forEach((s) => { s.set(s.mark); s.node.disabled = true; s.node.classList.add('right'); });
+    action.remove();
+    result.replaceChildren(verdict(own ? 'good' : 'mixed', h('p', {}, own ? 'Все знаки на месте.' : 'Верные знаки стоят в тексте.')), h('div', { class: 'reasons' }, reasons(slots)));
+    solved(own);
+  };
+  const check = () => {
+    const wrong = slots.filter((s) => s.value !== s.mark);
+    if (!wrong.length) return finish(true);
+    slip();
+    failures += 1;
+    slots.forEach((s) => s.node.classList.toggle('wrong', wrong.includes(s)));
+    // Сначала только показываем места, правило — со второй попытки.
+    return result.replaceChildren(verdict('mixed', h('p', {}, `Проверьте отмеченные места: ${wrong.length}.`), failures > 1 && reasons(wrong)));
+  };
+  const action = h('div', { class: 'actions' }, button('Проверить', check), button('Показать ответ', () => { slip(); finish(false); }, 'line'));
+  return h('div', {}, context(task), text, action, result);
+};
+
 // Переписать с условиями. Условия проверяются, язык сравнивается с образцом.
 const rewrite = (task, solved, slip) => {
   const key = `task:${task.id}`;
@@ -141,7 +186,7 @@ const rewrite = (task, solved, slip) => {
     used += 1;
     if (used < hints.length) help.textContent = labels[used]; else help.remove();
   }, 'line');
-  const text = h('textarea', { rows: 3, lang: 'en', spellcheck: 'false', 'aria-label': 'Ваш вариант', value: getDraft(key), oninput: (e) => setDraft(key, e.target.value) });
+  const text = h('textarea', { rows: task.minWords ? 7 : 3, lang: 'en', spellcheck: 'false', 'aria-label': 'Ваш вариант', value: getDraft(key), oninput: (e) => setDraft(key, e.target.value) });
   const rules = checkRewrite('', task).map((c) => c.label);
   const check = () => {
     if (!text.value.trim()) return text.focus();
@@ -155,4 +200,4 @@ const rewrite = (task, solved, slip) => {
     text, h('div', { class: 'actions' }, button('Проверить', check), help), helpText, result);
 };
 
-export const types = { choose, multi, spot, sort, rewrite };
+export const types = { choose, multi, spot, sort, punctuate, rewrite };

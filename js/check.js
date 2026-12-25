@@ -47,6 +47,13 @@ const hasForm = (text, phrase) => {
   return new RegExp(`(?:^| )${pattern}(?= |$)`).test(text);
 };
 
+// "high{,|почему} many" -> [{ text }, { mark, why }, { text }, ...]. Пустой знак — ловушка.
+export const parseMarks = (text) => text.split(/(\{[,;]?\|[^}]+\})/).filter(Boolean).map((piece) => {
+  if (piece[0] !== '{') return { text: piece };
+  const [mark, why] = piece.slice(1, -1).split('|');
+  return { mark, why };
+});
+
 // Проверяет только условия задания, а не грамматику целиком.
 export const checkRewrite = (input, task) => {
   const text = normalize(input);
@@ -55,6 +62,9 @@ export const checkRewrite = (input, task) => {
     return { ok: options.some((o) => hasForm(text, o)), label: `использовать ${options.join(' или ')}` };
   });
   if (task.not.length) checks.push({ ok: !task.not.some((n) => hasPhrase(text, n)), label: `обойтись без ${task.not.join(', ')}` });
+  // Знаки препинания смотрим в исходном тексте: normalize их убирает.
+  for (const { re, label } of task.marks ?? []) checks.push({ ok: new RegExp(re, 'i').test(input.replace(/\s+/g, ' ').trim()), label });
+  if (task.minWords) checks.push({ ok: countWords(input) >= task.minWords, label: `написать не меньше ${task.minWords} слов` });
   if (task.one) checks.push({ ok: !/[.!?]\s+\S/.test(input.trim()), label: 'уложиться в одно предложение' });
   return checks;
 };
